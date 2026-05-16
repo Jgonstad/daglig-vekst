@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daglig Vekst</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="noise"></div>
+
+  <!-- Auth overlay -->
+  <div class="auth-overlay" id="authOverlay" {% if current_user.is_authenticated %}style="display:none"{% endif %}>
+    <div class="auth-card">
+      <div class="auth-logo">
+        <span class="logo-mark">◈</span>
+        <h1 class="logo-text">Daglig Vekst</h1>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Logg inn</button>
+        <button class="auth-tab" id="tabRegister" onclick="switchTab('register')">Registrer</button>
+      </div>
+
+      <form class="auth-form" id="authForm" onsubmit="handleAuth(event)">
+        <input type="text" class="auth-input" id="authUsername" placeholder="Brukernavn" autocomplete="username" required />
+        <input type="password" class="auth-input" id="authPassword" placeholder="Passord" autocomplete="current-password" required />
+        <div class="auth-error" id="authError"></div>
+        <button type="submit" class="auth-submit" id="authSubmit">Logg inn</button>
+      </form>
+    </div>
+  </div>
+
+  <header class="site-header" id="appHeader" {% if not current_user.is_authenticated %}style="display:none"{% endif %}>
+    <div class="header-left">
+      <span class="logo-mark">◈</span>
+      <h1 class="logo-text">Daglig Vekst</h1>
+    </div>
+    <div class="header-right">
+      <span class="today-label" id="todayLabel"></span>
+      <span class="username-display" id="usernameDisplay">{% if current_user.is_authenticated %}{{ current_user.username }}{% endif %}</span>
+      <div class="streak-badge" id="streakBadge">
+        <span class="streak-icon">🔥</span>
+        <span id="streakCount">0</span>
+      </div>
+      <button class="logout-btn" onclick="handleLogout()">Logg ut</button>
+    </div>
+  </header>
+
+  <main id="appMain" {% if not current_user.is_authenticated %}style="display:none"{% endif %}>
+    <!-- Progress Ring -->
+    <section class="hero-section">
+      <div class="progress-ring-wrap">
+        <svg class="progress-ring" viewBox="0 0 200 200">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="var(--accent)" />
+              <stop offset="100%" stop-color="var(--accent2)" />
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="100" cy="100" r="85" />
+          <circle class="ring-fill" id="ringFill" cx="100" cy="100" r="85"
+            stroke-dasharray="534" stroke-dashoffset="534" />
+        </svg>
+        <div class="ring-label">
+          <span class="ring-count" id="ringCount">0/0</span>
+          <span class="ring-text">fullført</span>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill" id="statPercent">
+          <span class="stat-val">0%</span>
+          <span class="stat-lbl">i dag</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Goals Grid -->
+    <section class="goals-section">
+      <div class="section-header">
+        <span class="section-tag">KJERNEMÅL</span>
+        <p class="section-sub">Disse gjør du uansett</p>
+      </div>
+      <div class="goals-grid" id="coreGoals"></div>
+
+      <div class="section-header" style="margin-top: 3rem;">
+        <span class="section-tag optional">VALGFRIE MÅL</span>
+        <p class="section-sub">Bonuspoeng for exstra innsats</p>
+      </div>
+      <div class="goals-grid" id="optionalGoals"></div>
+    </section>
+
+    <!-- Stats Tabs -->
+    <section class="stats-section">
+      <div class="stats-tabs">
+        <button class="tab-btn active" data-tab="daily">Daglig</button>
+        <button class="tab-btn" data-tab="weekly">Ukentlig</button>
+        <button class="tab-btn" data-tab="monthly">Månedlig</button>
+      </div>
+      <div class="stats-content" id="statsContent"></div>
+    </section>
+  </main>
+
+  <script>
+    const IS_AUTHENTICATED = {{ current_user.is_authenticated | tojson }};
+    const CURRENT_USERNAME = {% if current_user.is_authenticated %}{{ current_user.username | tojson }}{% else %}null{% endif %};
+  </script>
+  <script src="/static/js/goals.js"></script>
+  <script src="/static/js/stats.js"></script>
+  <script src="/static/js/auth.js"></script>
+  <script src="/static/js/main.js"></script>
+</body>
+</html>
